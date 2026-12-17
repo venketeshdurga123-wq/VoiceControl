@@ -1,1 +1,3 @@
-
+<resources>
+    <style name="Theme.VoiceControl" parent="Theme.AppCompat.Light.NoActionBar"/>
+</resources>
