@@ -14,6 +14,7 @@ import android.view.View
 import android.view.WindowManager
 import org.json.JSONObject
 import org.vosk.Model
+import org.vosk.Recognizer
 import org.vosk.android.RecognitionListener
 import org.vosk.android.SpeechService
 import org.vosk.android.StorageService
@@ -39,7 +40,7 @@ class VoiceService : Service(), RecognitionListener {
         if (speechService == null) {
             StorageService.unpack(this, "model-en-us", "model",
                 { model: Model ->
-                    speechService = SpeechService(model, 16000.0f).also { it.startListening(this) }
+                  speechService = SpeechService(Recognizer(model, 16000.0f), 16000.0f).also { it.startListening(this) }  
                 },
                 { e -> e.printStackTrace() })
         }
