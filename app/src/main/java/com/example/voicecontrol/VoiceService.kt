@@ -15,6 +15,7 @@ import android.view.WindowManager
 import org.json.JSONObject
 import org.vosk.Model
 import org.vosk.Recognizer
+import android.widget.Toast
 import org.vosk.android.RecognitionListener
 import org.vosk.android.SpeechService
 import org.vosk.android.StorageService
@@ -42,7 +43,7 @@ class VoiceService : Service(), RecognitionListener {
                 { model: Model ->
                   speechService = SpeechService(Recognizer(model, 16000.0f), 16000.0f).also { it.startListening(this) }  
                 },
-                { e -> e.printStackTrace() })
+                { e -> Toast.makeText(this, "Model error: ${e.message}", Toast.LENGTH_LONG).show() })
         }
         return START_STICKY
     }
@@ -91,6 +92,7 @@ class VoiceService : Service(), RecognitionListener {
         if (json == null) return
         val text = JSONObject(json).optString("text").lowercase().trim()
         if (text.isEmpty()) return
+        Toast.makeText(this, "Heard: $text", Toast.LENGTH_SHORT).show()
 
         if (text.contains("hello android")) awakeUntil = System.currentTimeMillis() + 8000
         if (System.currentTimeMillis() > awakeUntil) return
