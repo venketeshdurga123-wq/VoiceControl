@@ -41,7 +41,7 @@ class VoiceService : Service(), RecognitionListener {
         if (speechService == null) {
             StorageService.unpack(this, "model-en-us", "model",
                 { model: Model ->
-                  speechService = SpeechService(Recognizer(model, 16000.0f), 16000.0f).also { it.startListening(this) }  
+                  speechService = SpeechService(Recognizer(model, 16000.0f, buildGrammar()), 16000.0f).also { it.startListening(this) }  
                 },
                 { e -> Toast.makeText(this, "Model error: ${e.message}", Toast.LENGTH_LONG).show() })
         }
@@ -87,6 +87,18 @@ class VoiceService : Service(), RecognitionListener {
     override fun onPartialResult(hypothesis: String?) {}
     override fun onError(e: Exception?) { e?.printStackTrace() }
     override fun onTimeout() {}
+        private fun buildGrammar(): String {
+        val words = linkedSetOf("hello", "android", "and", "droid", "open", "what's", "up", "app", "you", "tube", "[unk]")
+        val pm = packageManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        pm.queryIntentActivities(launcher, 0).forEach {
+            it.loadLabel(pm).toString().lowercase().split(" ").forEach { w ->
+                val c = w.filter { ch -> ch.isLetter() }
+                if (c.length > 1) words.add(c)
+            }
+        }
+        return words.joinToString(prefix = "[", postfix = "]", separator = ",") { "\"$it\"" }
+        }
 
     private fun handle(json: String?) {
         if (json == null) return
@@ -94,7 +106,7 @@ class VoiceService : Service(), RecognitionListener {
         if (text.isEmpty()) return
         Toast.makeText(this, "Heard: $text", Toast.LENGTH_SHORT).show()
 
-        if (text.contains("hello android")) awakeUntil = System.currentTimeMillis() + 8000
+        if (text.contains("hello") || text.contains("android") || text.contains("droid")) awakeUntil = System.currentTimeMillis() + 8000
         if (System.currentTimeMillis() > awakeUntil) return
 
         val idx = text.indexOf("open ")
